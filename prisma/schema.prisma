@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model detail_transaksi {
+  id_detail    Int           @id @default(autoincrement())
+  id_transaksi Int?
+  id_paket     Int?
+  jumlah       Int?
+  subtotal     Decimal?      @db.Decimal(10, 2)
+  transaksi    transaksi?    @relation(fields: [id_transaksi], references: [id_transaksi], onDelete: Cascade, map: "detail_transaksi_ibfk_1")
+  paket_wisata paket_wisata? @relation(fields: [id_paket], references: [id_paket], onDelete: Cascade, map: "detail_transaksi_ibfk_2")
+
+  @@index([id_paket], map: "id_paket")
+  @@index([id_transaksi], map: "id_transaksi")
+}
+
+model paket_wisata {
+  id_paket         Int                @id @default(autoincrement())
+  nama_paket       String?            @db.VarChar(150)
+  deskripsi        String?            @db.Text
+  harga            Decimal?           @db.Decimal(10, 2)
+  durasi           String?            @db.VarChar(50)
+  lokasi           String?            @db.VarChar(100)
+  kuota            Int?
+  detail_transaksi detail_transaksi[]
+}
+
+model transaksi {
+  id_transaksi      Int                @id @default(autoincrement())
+  id_user           Int?
+  tanggal_transaksi DateTime?          @db.Date
+  total_harga       Decimal?           @db.Decimal(10, 2)
+  status            transaksi_status?  @default(pending)
+  detail_transaksi  detail_transaksi[]
+  user              user?              @relation(fields: [id_user], references: [id_user], onDelete: Cascade, map: "transaksi_ibfk_1")
+
+  @@index([id_user], map: "id_user")
+}
+
+model user {
+  id_user   Int         @id @default(autoincrement())
+  nama      String?     @db.VarChar(100)
+  email     String?     @unique(map: "email") @db.VarChar(100)
+  password  String?     @db.VarChar(255)
+  no_hp     String?     @db.VarChar(15)
+  alamat    String?     @db.Text
+  role      user_role?  @default(customer)
+  transaksi transaksi[]
+}
+
+enum transaksi_status {
+  pending
+  dibayar
+  selesai
+}
+
+enum user_role {
+  admin
+  customer
+}
